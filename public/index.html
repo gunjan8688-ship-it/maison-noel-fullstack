@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAISON NOËL · Grand Winter Gala — Personalized Christmas Card ($3.99 USD)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root {
+      --bg-deep: #060b1c;
+      --panel-bg: rgba(12, 20, 44, 0.92);
+      --gold: #f5d27a;
+      --gold-dark: #c9972c;
+      --text-main: #f8fafc;
+      --text-muted: #b8c4e0;
+      --red: #b91c1c;
+      --border: rgba(245, 210, 122, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #13214a 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 24px; background: rgba(6, 11, 28, 0.85);
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand-title { font-family: 'Cinzel', serif; letter-spacing: 0.14em; color: var(--gold); font-size: 1.1rem; font-weight: 700; }
+    .brand-sub { font-size: 0.7rem; letter-spacing: 0.22em; color: var(--text-muted); text-transform: uppercase; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text-main);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { background: rgba(245, 210, 122, 0.18); border-color: var(--gold); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f7dd8c, #d49b2f); color: #111827; border: none;
+      box-shadow: 0 6px 24px rgba(212, 155, 47, 0.35); font-size: 0.95rem; padding: 13px 20px; width: 100%;
+    }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    main {
+      max-width: 1120px; margin: 24px auto; padding: 0 16px 40px;
+      display: grid; grid-template-columns: minmax(290px, 420px) 1fr; gap: 28px; align-items: start;
+    }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .card-frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .card-frame {
+      width: 100%; max-width: 390px; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden;
+      border: 2px solid var(--border); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); background: #070d20;
+      position: relative;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .caption { font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+    .panel {
+      background: var(--panel-bg); border: 1px solid var(--border); border-radius: 22px;
+      padding: 24px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; background: rgba(245, 210, 122, 0.15);
+      color: var(--gold); border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    h1 { font-family: 'Cinzel', serif; font-size: 1.55rem; margin-bottom: 6px; color: #fff; }
+    .subtitle { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5; }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 6px; font-weight: 600;
+    }
+    input, textarea {
+      width: 100%; background: rgba(6, 11, 28, 0.9); border: 1px solid rgba(255,255,255,0.16);
+      color: #fff; border-radius: 12px; padding: 11px 13px; font-size: 0.92rem; font-family: inherit;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 76px; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+    .preset-btn {
+      font-size: 0.75rem; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text-main); cursor: pointer;
+    }
+    .preset-btn:hover { background: rgba(245, 210, 122, 0.18); }
+    .provider-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .provider-btn {
+      flex: 1; padding: 9px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text-main); font-weight: 600; cursor: pointer;
+    }
+    .provider-btn.active { background: rgba(245, 210, 122, 0.22); border-color: var(--gold); color: var(--gold); }
+    .checkout-box {
+      margin-top: 18px; padding: 16px; border-radius: 16px;
+      background: rgba(245, 210, 122, 0.07); border: 1px solid var(--border);
+    }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .price-val { font-size: 1.3rem; font-weight: 700; color: var(--gold); }
+    .mode-pill {
+      font-size: 0.68rem; padding: 3px 8px; border-radius: 999px;
+      background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4);
+      text-transform: uppercase;
+    }
+    .status-msg { margin-top: 10px; font-size: 0.82rem; color: #fca5a5; min-height: 18px; }
+    .unlocked-banner {
+      display: none; margin-top: 14px; padding: 12px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #a7f3d0; font-size: 0.84rem;
+    }
+    .action-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lock-note { margin-top: 10px; font-size: 0.76rem; color: var(--text-muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">✦ MAISON NOËL</div>
+      <div class="brand-sub">Winter Gala · Collector's Edition</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="musicBtn">♪ Play Music</button>
+      <button class="btn" id="pauseBtn">❚❚ Pause</button>
+      <button class="btn" id="fullBtn">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card-frame-wrap">
+      <div class="card-frame" id="cardFrame">
+        <canvas id="galaCanvas" width="1080" height="1920"></canvas>
+      </div>
+      <div class="caption">Blended 3-Scene Animated Canvas · Moon, Sleigh, Village, Fireworks & Gala Stage</div>
+    </div>
+
+    <div class="panel">
+      <span class="badge">Bespoke Edition · US Digital Store</span>
+      <h1>Personalize Your Card</h1>
+      <p class="subtitle">Edit any field below for an instant live animated preview. Complete secure Razorpay or PayPal checkout to unlock your crisp <strong>1080×1920 PNG</strong> download and sharing links.</p>
+
+      <div class="field">
+        <label for="brandInput">Brand / Edition Title</label>
+        <input id="brandInput" type="text" maxlength="60" value="MAISON NOËL · WINTER GALA" />
+      </div>
+      <div class="field">
+        <label for="recipientInput">Recipient Name</label>
+        <input id="recipientInput" type="text" maxlength="80" value="Sophia & Daniel" />
+      </div>
+      <div class="field">
+        <label for="messageInput">Custom Christmas Message</label>
+        <textarea id="messageInput" maxlength="180">Wishing you a magical Christmas night beneath the golden moon, filled with warmth, joy, and unforgettable celebration.</textarea>
+      </div>
+      <div class="presets">
+        <button class="preset-btn" data-msg="Wishing you a magical Christmas night beneath the golden moon, filled with warmth, joy, and unforgettable celebration.">Moonlit Magic</button>
+        <button class="preset-btn" data-msg="May your holidays sparkle with champagne toasts, timeless elegance, and cherished moments with loved ones.">Grand Gala</button>
+        <button class="preset-btn" data-msg="Sending warm Christmas wishes for peace, love, laughter, and a dazzling New Year ahead.">Warm Wishes</button>
+      </div>
+      <div class="field">
+        <label for="senderInput">Sender Name</label>
+        <input id="senderInput" type="text" maxlength="80" value="Alexander Cole" />
+      </div>
+
+      <div class="checkout-box">
+        <div class="price-row">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">One-Time Digital Download</div>
+            <div class="price-val">$3.99 USD</div>
+          </div>
+          <span class="mode-pill" id="modeBadge">RAZORPAY · $3.99 USD</span>
+        </div>
+        <div class="provider-row">
+          <button type="button" class="provider-btn active" id="rzpProviderBtn">Razorpay</button>
+          <button type="button" class="provider-btn" id="ppProviderBtn">PayPal</button>
+        </div>
+        <button class="btn btn-gold" id="buyBtn">Buy Now – $3.99 USD</button>
+        <div class="status-msg" id="statusMsg"></div>
+        <div class="unlocked-banner" id="unlockedBanner">✓ Payment verified! Your 1080×1920 PNG download and sharing options are unlocked.</div>
+      </div>
+
+      <div class="action-grid">
+        <button class="btn" id="downloadBtn" disabled>🔒 Download PNG (1080×1920)</button>
+        <button class="btn" id="copyBtn" disabled>🔒 Copy Share Link</button>
+        <button class="btn" id="waBtn" disabled>🔒 WhatsApp</button>
+        <button class="btn" id="fbBtn" disabled>🔒 Facebook</button>
+        <button class="btn" id="msBtn" disabled style="grid-column: span 2;">🔒 Messenger</button>
+      </div>
+      <div class="lock-note" id="lockNote">🔒 High-resolution download & sharing unlock strictly after server-verified payment.</div>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('galaCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1080, H = 1920;
+
+    const brandInput = document.getElementById('brandInput');
+    const recipientInput = document.getElementById('recipientInput');
+    const messageInput = document.getElementById('messageInput');
+    const senderInput = document.getElementById('senderInput');
+
+    let paused = false;
+    let t = 0;
+    let selectedProvider = 'razorpay';
+    let unlockState = { unlocked: false, unlockToken: null, paymentRef: null };
+
+    const rzpBtn = document.getElementById('rzpProviderBtn');
+    const ppBtn = document.getElementById('ppProviderBtn');
+    function setProvider(p) {
+      selectedProvider = p;
+      rzpBtn.classList.toggle('active', p === 'razorpay');
+      ppBtn.classList.toggle('active', p === 'paypal');
+      document.getElementById('modeBadge').textContent = `${p.toUpperCase()} · $3.99 USD`;
+    }
+    rzpBtn.addEventListener('click', () => setProvider('razorpay'));
+    ppBtn.addEventListener('click', () => setProvider('paypal'));
+
+    fetch('/api/config').then(r => r.json()).then(cfg => {
+      if (cfg.activeProvider === 'paypal') setProvider('paypal');
+      else setProvider('razorpay');
+    }).catch(() => {});
+
+    const savedUnlock = sessionStorage.getItem('maison_noel_unlock');
+    if (savedUnlock) {
+      try {
+        const parsed = JSON.parse(savedUnlock);
+        if (parsed.unlockToken && parsed.paymentRef) {
+          fetch('/api/download/authorize', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(parsed)
+          }).then(r => r.json()).then(data => {
+            if (data.authorized) applyUnlockedState(parsed.unlockToken, parsed.paymentRef);
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    function applyUnlockedState(unlockToken, paymentRef) {
+      unlockState = { unlocked: true, unlockToken, paymentRef };
+      document.getElementById('unlockedBanner').style.display = 'block';
+      document.getElementById('lockNote').textContent = '✓ Verified purchase — ready to download & share.';
+      const dl = document.getElementById('downloadBtn');
+      const cp = document.getElementById('copyBtn');
+      const wa = document.getElementById('waBtn');
+      const fb = document.getElementById('fbBtn');
+      const ms = document.getElementById('msBtn');
+      [dl, cp, wa, fb, ms].forEach(b => b.disabled = false);
+      dl.textContent = '↓ Download High-Res PNG (1080×1920)';
+      cp.textContent = 'Copy Share Link';
+      wa.textContent = 'Share on WhatsApp';
+      fb.textContent = 'Share on Facebook';
+      ms.textContent = 'Share on Messenger';
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => { messageInput.value = btn.dataset.msg; });
+    });
+
+    const snowflakes = Array.from({ length: 130 }, (_, i) => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: (i % 3 === 0 ? 4.2 : i % 3 === 1 ? 2.4 : 1.4),
+      s: (i % 3 === 0 ? 2.2 : i % 3 === 1 ? 1.3 : 0.8),
+      d: Math.random() * Math.PI * 2
+    }));
+
+    function drawBackground() {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#040a1d');
+      sky.addColorStop(0.45, '#0d224f');
+      sky.addColorStop(0.85, '#13294b');
+      sky.addColorStop(1, '#091124');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      const beam = ctx.createLinearGradient(W * 0.5, 0, W * 0.5, H * 0.65);
+      beam.addColorStop(0, 'rgba(96, 165, 250, 0)');
+      beam.addColorStop(0.5, 'rgba(96, 165, 250, 0.22)');
+      beam.addColorStop(1, 'rgba(96, 165, 250, 0)');
+      ctx.fillStyle = beam;
+      ctx.fillRect(W * 0.42, 0, W * 0.16, H * 0.65);
+
+      if (Math.sin(t * 0.7) > 0.992) {
+        ctx.fillStyle = 'rgba(220, 240, 255, 0.18)';
+        ctx.fillRect(0, 0, W, H * 0.5);
+      }
+
+      const moonGrad = ctx.createRadialGradient(W * 0.5, 470, 40, W * 0.5, 470, 260);
+      moonGrad.addColorStop(0, '#fff7d6');
+      moonGrad.addColorStop(0.48, '#f5d27a');
+      moonGrad.addColorStop(0.75, 'rgba(245, 210, 122, 0.25)');
+      moonGrad.addColorStop(1, 'rgba(245, 210, 122, 0)');
+      ctx.fillStyle = moonGrad;
+      ctx.beginPath(); ctx.arc(W * 0.5, 470, 260, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#fff5d1';
+      ctx.beginPath(); ctx.arc(W * 0.5, 470, 155, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawFireworks() {
+      const centers = [[270, 680, 0], [810, 670, 2.1], [540, 610, 4.0]];
+      centers.forEach(([cx, cy, offset]) => {
+        const phase = ((t * 0.55 + offset) % 3);
+        if (phase < 1.2) {
+          const r = phase * 120;
+          const alpha = Math.max(0, 1 - phase / 1.2);
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2;
+            ctx.strokeStyle = i % 2 === 0 ? `rgba(255, 192, 203, ${alpha})` : `rgba(245, 210, 122, ${alpha})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * r * 0.4, cy + Math.sin(ang) * r * 0.4);
+            ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+            ctx.stroke();
+          }
+        }
+      });
+    }
+
+    function drawSantaSleigh() {
+      const sx = ((t * 75) % (W + 520)) - 260;
+      const sy = 430 + Math.sin(t * 2) * 18;
+      ctx.save(); ctx.translate(sx, sy);
+
+      ctx.fillStyle = '#2d1a0f';
+      for (let i = 0; i < 3; i++) {
+        const rx = 180 + i * 75;
+        ctx.beginPath(); ctx.ellipse(rx, Math.sin(t * 6 + i) * 6, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rx + 18, -10 + Math.sin(t * 6 + i) * 6, 7, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = '#f5d27a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(85, -5); ctx.lineTo(335, -8); ctx.stroke();
+
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(95, 12); ctx.lineTo(82, -26); ctx.lineTo(15, -20); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#f5d27a'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-8, 22); ctx.quadraticCurveTo(50, 30, 105, 16); ctx.stroke();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(46, -24, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(54, -26, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawVillageAndTree() {
+      ctx.fillStyle = '#e2ecfa';
+      ctx.beginPath(); ctx.moveTo(0, 1190); ctx.quadraticCurveTo(W / 2, 1110, W, 1190); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+      const houses = [[95, 1080, 150, 130], [835, 1080, 150, 130]];
+      houses.forEach(([x, y, w, h]) => {
+        ctx.fillStyle = '#3b2416'; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath(); ctx.moveTo(x - 16, y + 6); ctx.lineTo(x + w / 2, y - 62); ctx.lineTo(x + w + 16, y + 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(x + 28, y + 40, 36, 40); ctx.fillRect(x + 86, y + 40, 36, 40);
+      });
+
+      const tx = W / 2, ty = 740;
+      ctx.fillStyle = '#0f5132';
+      for (let i = 0; i < 4; i++) {
+        const bw = 95 + i * 62;
+        ctx.beginPath(); ctx.moveTo(tx, ty + i * 75); ctx.lineTo(tx - bw, ty + i * 75 + 135); ctx.lineTo(tx + bw, ty + i * 75 + 135); ctx.closePath(); ctx.fill();
+      }
+      for (let i = 0; i < 36; i++) {
+        const row = i % 4;
+        const px = tx + ((i * 73) % (120 + row * 100)) - (60 + row * 50);
+        const py = ty + 60 + row * 85 + (i % 3) * 18;
+        ctx.fillStyle = (Math.sin(t * 4 + i) > 0) ? '#fde68a' : '#f43f5e';
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.arc(tx, ty - 8, 18 + Math.sin(t * 5) * 3, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#2c1912'; ctx.fillRect(170, 1210, 740, 38);
+      for (let i = 0; i < 11; i++) {
+        const px = 225 + i * 63;
+        const py = 1200 + Math.sin(t * 3 + i) * 3;
+        ctx.fillStyle = i % 3 === 0 ? '#dc2626' : (i % 3 === 1 ? '#f5d27a' : '#111827');
+        ctx.fillRect(px - 10, py - 54, 20, 56);
+        ctx.fillStyle = '#fde2c8'; ctx.beginPath(); ctx.arc(px, py - 64, 9, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawArch() {
+      ctx.strokeStyle = 'rgba(245, 210, 122, 0.55)'; ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.arc(W / 2, 760, 495, Math.PI, 0, false); ctx.stroke();
+      for (let i = 0; i <= 24; i++) {
+        const ang = Math.PI + (i / 24) * Math.PI;
+        ctx.fillStyle = (Math.sin(t * 3 + i) > 0) ? '#fef08a' : '#f59e0b';
+        ctx.beginPath(); ctx.arc(W / 2 + Math.cos(ang) * 495, 760 + Math.sin(ang) * 495, 7, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function wrapText(text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '', currY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currY); line = words[n] + ' '; currY += lineHeight;
+        } else line = testLine;
+      }
+      ctx.fillText(line.trim(), x, currY);
+    }
+
+    function drawOverlayText() {
+      const brand = (brandInput.value || 'MAISON NOËL · WINTER GALA').trim();
+      const recipient = (recipientInput.value || 'Sophia & Daniel').trim();
+      const message = (messageInput.value || '').trim();
+      const sender = (senderInput.value || 'Alexander Cole').trim();
+
+      const botGrad = ctx.createLinearGradient(0, 1260, 0, H);
+      botGrad.addColorStop(0, 'rgba(6,11,28,0)');
+      botGrad.addColorStop(0.28, 'rgba(6,11,28,0.88)');
+      botGrad.addColorStop(1, 'rgba(6,11,28,0.97)');
+      ctx.fillStyle = botGrad; ctx.fillRect(0, 1260, W, H - 1260);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f5d27a'; ctx.font = '700 34px Cinzel, serif';
+      ctx.fillText(`✦  ${brand}  ✦`, W / 2, 118);
+
+      ctx.fillStyle = '#fff5d1'; ctx.font = '400 84px "Great Vibes", cursive';
+      wrapText(`Merry Christmas, ${recipient}!`, W / 2, 1410, 920, 88);
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '400 36px Inter, sans-serif';
+      wrapText(message, W / 2, 1590, 860, 50);
+
+      ctx.fillStyle = '#f5d27a'; ctx.font = '600 34px Cinzel, serif';
+      ctx.fillText(`With Love, ${sender}`, W / 2, 1810);
+    }
+
+    function drawSnow() {
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      snowflakes.forEach(f => {
+        if (!paused) {
+          f.y += f.s * 2.2; f.x += Math.sin(t + f.d) * 0.9;
+          if (f.y > H) { f.y = -10; f.x = Math.random() * W; }
+        }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function render() {
+      if (!paused) t += 0.016;
+      drawBackground();
+      drawFireworks();
+      drawSantaSleigh();
+      drawVillageAndTree();
+      drawArch();
+      drawOverlayText();
+      drawSnow();
+      requestAnimationFrame(render);
+    }
+    render();
+
+    document.getElementById('pauseBtn').addEventListener('click', (e) => {
+      paused = !paused; e.target.textContent = paused ? '▶ Play' : '❚❚ Pause';
+    });
+    document.getElementById('fullBtn').addEventListener('click', () => {
+      const frame = document.getElementById('cardFrame');
+      if (frame.requestFullscreen) frame.requestFullscreen();
+    });
+
+    let audioCtx = null, playing = false, melodyTimer = null;
+    const notes = [
+      [392, 0.35], [523, 0.35], [523, 0.18], [587, 0.18], [523, 0.18], [494, 0.18], [440, 0.35], [440, 0.35],
+      [440, 0.35], [587, 0.35], [587, 0.18], [659, 0.18], [587, 0.18], [523, 0.18], [494, 0.35], [392, 0.35],
+      [392, 0.35], [659, 0.35], [659, 0.18], [698, 0.18], [659, 0.18], [587, 0.18], [523, 0.35], [440, 0.35],
+      [392, 0.18], [392, 0.18], [440, 0.35], [587, 0.35], [494, 0.35], [523, 0.7]
+    ];
+    let noteIdx = 0;
+    function playNextNote() {
+      if (!playing || !audioCtx) return;
+      const [freq, dur] = notes[noteIdx % notes.length]; noteIdx++;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.11, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+      melodyTimer = setTimeout(playNextNote, dur * 1000);
+    }
+    document.getElementById('musicBtn').addEventListener('click', (e) => {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      playing = !playing;
+      if (playing) { audioCtx.resume(); e.target.textContent = '🔇 Mute Music'; playNextNote(); }
+      else { clearTimeout(melodyTimer); e.target.textContent = '♪ Play Music'; }
+    });
+
+    document.getElementById('buyBtn').addEventListener('click', async () => {
+      const statusMsg = document.getElementById('statusMsg');
+      statusMsg.style.color = '#f5d27a';
+      statusMsg.textContent = `Starting ${selectedProvider.toUpperCase()} checkout...`;
+
+      const payload = {
+        brandTitle: brandInput.value,
+        recipientName: recipientInput.value,
+        message: messageInput.value,
+        senderName: senderInput.value
+      };
+
+      try {
+        if (selectedProvider === 'paypal') {
+          const res = await fetch('/api/paypal/create-order', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.approveUrl) throw new Error(data.error || 'PayPal order failed.');
+          window.location.href = data.approveUrl;
+          return;
+        }
+
+        const res = await fetch('/api/razorpay/create-order', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.razorpayOrderId) throw new Error(data.error || 'Razorpay order failed.');
+
+        const rzp = new window.Razorpay({
+          key: data.keyId, amount: data.amount, currency: data.currency,
+          name: 'MAISON NOËL · WINTER GALA',
+          description: 'Personalized 1080×1920 Christmas Card',
+          order_id: data.razorpayOrderId,
+          handler: async (response) => {
+            const verifyRes = await fetch('/api/razorpay/verify', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderId: data.orderId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.verified) {
+              statusMsg.style.color = '#fca5a5';
+              statusMsg.textContent = verifyData.error || 'Payment verification failed.';
+              return;
+            }
+            sessionStorage.setItem('maison_noel_unlock', JSON.stringify({
+              unlockToken: verifyData.unlockToken,
+              paymentRef: verifyData.paymentRef
+            }));
+            window.location.href = `/success.html?order_id=${encodeURIComponent(verifyData.orderId)}&payment_ref=${encodeURIComponent(verifyData.paymentRef)}`;
+          }
+        });
+        rzp.open();
+      } catch (err) {
+        statusMsg.style.color = '#fca5a5';
+        statusMsg.textContent = err.message;
+      }
+    });
+
+    async function authorizeUnlock() {
+      if (!unlockState.unlocked) return false;
+      const res = await fetch('/api/download/authorize', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unlockToken: unlockState.unlockToken, paymentRef: unlockState.paymentRef })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.authorized) {
+        alert('Download locked. Please complete payment verification.');
+        return false;
+      }
+      return true;
+    }
+
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      if (!(await authorizeUnlock())) return;
+      const link = document.createElement('a');
+      link.download = `MAISON-NOEL-${(recipientInput.value || 'Card').replace(/[^a-z0-9]/gi, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    function shareUrl() { return window.location.origin + '/'; }
+    function shareText() {
+      return `Merry Christmas, ${recipientInput.value}! View your personalized MAISON NOËL · Winter Gala card from ${senderInput.value}: ${shareUrl()}`;
+    }
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      if (!(await authorizeUnlock())) return;
+      await navigator.clipboard.writeText(shareUrl());
+      alert('Share link copied!');
+    });
+    document.getElementById('waBtn').addEventListener('click', async () => {
+      if (!(await authorizeUnlock())) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText())}`, '_blank');
+    });
+    document.getElementById('fbBtn').addEventListener('click', async () => {
+      if (!(await authorizeUnlock())) return;
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl())}`, '_blank');
+    });
+    document.getElementById('msBtn').addEventListener('click', async () => {
+      if (!(await authorizeUnlock())) return;
+      window.open(`https://www.facebook.com/dialog/send?link=${encodeURIComponent(shareUrl())}&redirect_uri=${encodeURIComponent(shareUrl())}`, '_blank');
+    });
+  </script>
+</body>
+</html>

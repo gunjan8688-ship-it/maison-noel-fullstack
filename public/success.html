@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Verified — MAISON NOËL · Winter Gala</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #060b1c; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .box { max-width: 520px; width: 100%; background: rgba(12, 20, 44, 0.95); border: 1px solid rgba(245, 210, 122, 0.35); border-radius: 20px; padding: 32px; text-align: center; }
+    h1 { color: #f5d27a; margin-bottom: 10px; }
+    p { color: #cbd5e1; line-height: 1.5; margin-bottom: 18px; }
+    .btn { display: inline-block; padding: 12px 24px; border-radius: 999px; background: linear-gradient(135deg, #f7dd8c, #d49b2f); color: #111827; font-weight: 700; text-decoration: none; }
+    .receipt { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 14px; font-size: 0.88rem; margin-bottom: 18px; text-align: left; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 id="title">Verifying Payment...</h1>
+    <p id="desc">Please wait while we confirm your payment with our server.</p>
+    <div class="receipt" id="receipt" style="display:none;"></div>
+    <a class="btn" id="returnBtn" href="/" style="display:none;">Open Card &amp; Download 1080×1920 PNG</a>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const provider = (params.get('provider') || '').toLowerCase();
+    const orderId = params.get('order_id') || '';
+    const paypalToken = params.get('token') || '';
+    const paymentRef = params.get('payment_ref') || '';
+
+    const titleEl = document.getElementById('title');
+    const descEl = document.getElementById('desc');
+    const receiptEl = document.getElementById('receipt');
+    const returnBtn = document.getElementById('returnBtn');
+
+    function showError(heading, message) {
+      titleEl.textContent = heading;
+      descEl.textContent = message;
+    }
+
+    function addReceiptLine(label, value) {
+      if (!value) return;
+      const strong = document.createElement('strong');
+      strong.textContent = `${label}: `;
+      const span = document.createElement('span');
+      span.textContent = String(value);
+      receiptEl.appendChild(strong);
+      receiptEl.appendChild(span);
+      receiptEl.appendChild(document.createElement('br'));
+    }
+
+    function handleVerified(data) {
+      if (!(data && data.verified)) {
+        showError('Payment Not Verified', (data && data.error) || 'Payment could not be verified. Download remains locked.');
+        return;
+      }
+
+      sessionStorage.setItem('maison_noel_unlock', JSON.stringify({
+        unlockToken: data.unlockToken,
+        orderId: data.orderId,
+        provider: data.provider,
+        paymentRef: data.paymentRef
+      }));
+
+      titleEl.textContent = 'Payment Successful!';
+      descEl.textContent = 'Your personalized MAISON NOËL · Winter Gala card is now unlocked for high-resolution download and sharing.';
+
+      receiptEl.innerHTML = '';
+      addReceiptLine('Order ID', data.orderId);
+      addReceiptLine('Provider', (data.provider || provider || '').toUpperCase());
+      addReceiptLine('Payment Ref', data.paymentRef);
+      addReceiptLine('Amount', data.amountFormatted || '$3.99 USD');
+      receiptEl.style.display = 'block';
+
+      returnBtn.style.display = 'inline-block';
+    }
+
+    async function verifyPayment() {
+      if (!orderId) {
+        showError('Missing Order ID', 'We could not find an order reference to verify.');
+        return;
+      }
+
+      try {
+        if (provider === 'paypal' && paypalToken) {
+          // Matches server.js POST /api/paypal/capture-order
+          const res = await fetch('/api/paypal/capture-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: orderId,   // MN-PP-... (internal order ID)
+              token: paypalToken  // PayPal order token
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.verified) {
+            handleVerified(data);
+            return;
+          }
+          // If already captured (e.g. user refreshed page), fallback to GET verify
+          const vRes = await fetch(`/api/orders/verify?order_id=${encodeURIComponent(orderId)}&payment_ref=${encodeURIComponent(paymentRef)}`);
+          const vData = await vRes.json().catch(() => ({}));
+          if (vRes.ok && vData.verified) {
+            handleVerified(vData);
+            return;
+          }
+          showError('PayPal Capture Failed', data.error || vData.error || 'PayPal payment could not be verified.');
+          return;
+        }
+
+        // Default: matches server.js GET /api/orders/verify
+        const q = new URLSearchParams({ order_id: orderId });
+        if (paymentRef) q.set('payment_ref', paymentRef);
+        const res = await fetch(`/api/orders/verify?${q.toString()}`);
+        const data = await res.json().catch(() => ({}));
+        handleVerified(data);
+      } catch (err) {
+        showError('Verification Error', 'Unable to reach verification server. Please try again.');
+      }
+    }
+
+    verifyPayment();
+  </script>
+</body>
+</html>
