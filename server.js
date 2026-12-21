@@ -54,6 +54,38 @@ function sanitizeText(value, maxLen = 180) {
   return value.replace(/[<>]/g, '').trim().slice(0, maxLen);
 }
 
+async function notifyTelegramSale(order) {
+  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chatId } = process.env;
+  if (!token || !chatId) {
+    console.warn('Telegram alert skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing.');
+    return;
+  }
+
+  const amount = order.amount ?? (order.amountCents ? (order.amountCents / 100).toFixed(2) : PRODUCT_PRICE_USD);
+  const currency = order.currency || PRODUCT_CURRENCY;
+
+  const text =
+    `🎄 *MAISON NOËL Sale Verified*\n` +
+    `• Provider: ${order.provider}\n` +
+    `• Order: \`${order.orderId}\`\n` +
+    `• Ref: \`${order.paymentRef || ''}\`\n` +
+    `• Amount: ${amount} ${currency}`.trim();
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'Markdown' })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error('Telegram API error:', res.status, errText);
+    }
+  } catch (err) {
+    console.error('Telegram send failed:', err.message);
+  }
+}
+
 function signEntitlementToken(orderId, referenceId, provider) {
   const payload = `${orderId}:${referenceId}:${provider}`;
   const sig = crypto.createHmac('sha256', DOWNLOAD_TOKEN_SECRET).update(payload).digest('hex');
@@ -78,7 +110,7 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: true }));
 
 // Razorpay webhook MUST use raw body for signature verification
-app.post('/api/webhooks/razorpay', express.raw({ type: 'application/json' }), (req, res) => {
+app.post('/api/webhooks/razorpay', express.raw({ type: 'application/json' }), async (req, res) => {
   if (!RAZORPAY_WEBHOOK_SECRET) {
     return res.status(503).json({ error: 'Razorpay webhook secret is not configured.' });
   }
@@ -105,10 +137,14 @@ app.post('/api/webhooks/razorpay', express.raw({ type: 'application/json' }), (r
   if (orderId && (event.event === 'payment.captured' || event.event === 'order.paid')) {
     const orders = readOrders();
     if (orders[orderId]) {
+      const wasAlreadyPaid = orders[orderId].status === 'paid';
       orders[orderId].status = 'paid';
-      orders[orderId].paidAt = new Date().toISOString();
+      orders[orderId].paidAt = orders[orderId].paidAt || new Date().toISOString();
       orders[orderId].paymentRef = event?.payload?.payment?.entity?.id || orders[orderId].paymentRef || orderId;
       writeOrders(orders);
+      if (!wasAlreadyPaid) {
+        await notifyTelegramSale(orders[orderId]);
+      }
     }
   }
   res.json({ received: true });
@@ -196,7 +232,7 @@ app.post('/api/razorpay/create-order', async (req, res) => {
   }
 });
 
-app.post('/api/razorpay/verify', (req, res) => {
+app.post('/api/razorpay/verify', async (req, res) => {
   const { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {};
   if (!orderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
     return res.status(400).json({ verified: false, error: 'Missing Razorpay verification fields.' });
@@ -216,10 +252,15 @@ app.post('/api/razorpay/verify', (req, res) => {
     return res.status(400).json({ verified: false, error: 'Invalid payment signature.' });
   }
 
+  const wasAlreadyPaid = order.status === 'paid';
   order.status = 'paid';
   order.paymentRef = razorpay_payment_id;
-  order.paidAt = new Date().toISOString();
+  order.paidAt = order.paidAt || new Date().toISOString();
   writeOrders(orders);
+
+  if (!wasAlreadyPaid) {
+    await notifyTelegramSale(order);
+  }
 
   const unlockToken = signEntitlementToken(order.orderId, order.paymentRef, 'razorpay');
   res.json({
@@ -345,10 +386,15 @@ app.post('/api/paypal/capture-order', async (req, res) => {
       return res.status(402).json({ verified: false, error: 'PayPal payment not completed for $3.99 USD.' });
     }
 
+    const wasAlreadyPaid = order.status === 'paid';
     order.status = 'paid';
     order.paymentRef = capture.id;
-    order.paidAt = new Date().toISOString();
+    order.paidAt = order.paidAt || new Date().toISOString();
     writeOrders(orders);
+
+    if (!wasAlreadyPaid) {
+      await notifyTelegramSale(order);
+    }
 
     const unlockToken = signEntitlementToken(order.orderId, order.paymentRef, 'paypal');
     res.json({
