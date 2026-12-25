@@ -441,6 +441,23 @@ app.post('/api/download/authorize', (req, res) => {
   res.json({ authorized: true, orderId: order.orderId, provider: order.provider });
 });
 
+// Allow search engines to crawl public pages
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain');
+  res.send(`User-agent: *\nAllow: /\nSitemap: ${BASE_URL}/sitemap.xml\n`);
+});
+
+// Basic XML sitemap for Search Console
+app.get('/sitemap.xml', (req, res) => {
+  res.type('application/xml');
+  res.send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `  <url><loc>${BASE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n` +
+    `</urlset>`
+  );
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/health', (req, res) => {
